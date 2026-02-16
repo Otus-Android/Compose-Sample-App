@@ -31,7 +31,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import com.google.accompanist.glide.rememberGlidePainter
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
@@ -40,19 +39,20 @@ import ru.otus.compose.R
 import ru.otus.compose.ui.common.ErrorItem
 import ru.otus.compose.ui.common.LoadingView
 import ru.otus.compose.ui.theme.AppTheme
+import ru.otus.compose.ui.theme.LocalTypography
 
 @Composable
 fun ComicDetailsScreen(
     comicsId: String,
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ComicDetailsViewModel = hiltViewModel(),
 ) {
     Scaffold(
         topBar = {
             ComicDetailInfoTopBar(
-                navHostController = navHostController,
-                modifier.fillMaxWidth(),
+                onBackClick = onBackClick,
+                modifier = modifier.fillMaxWidth(),
             )
         },
         content = { innerPadding ->
@@ -68,7 +68,7 @@ fun ComicDetailsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ComicDetailInfoTopBar(
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TopAppBar(
@@ -82,7 +82,7 @@ private fun ComicDetailInfoTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = { navHostController.navigateUp() }) {
+            IconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.Filled.ArrowBack,
                     tint = AppTheme.colors.iconColor,

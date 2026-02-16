@@ -34,12 +34,20 @@ fun ComposeSampleApp(
                     startDestination = Splash,
                 ) {
                     composable<Splash> {
-                        SplashScreen(navHostController = navController)
+                        SplashScreen(
+                            onNavigateToCharacters = {
+                                navController.navigate(Characters) {
+                                    popUpTo(Splash) { inclusive = true }
+                                }
+                            }
+                        )
                     }
 
                     composable<Characters> {
                         CharactersScreen(
-                            navHostController = navController,
+                            onCharacterClick = { destination ->
+                                navController.navigate(destination)
+                            },
                             onToggleTheme = onToggleTheme,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedContentScope = this@composable,
@@ -48,14 +56,20 @@ fun ComposeSampleApp(
                     composable<ComicsCollection> { backStackEntry ->
                         val comicsCollection: ComicsCollection = backStackEntry.toRoute()
                         ComicsScreen(
-                            navHostController = navController,
-                            characterId = comicsCollection.comicsCollectionId
+                            onBackClick = { navController.navigateUp() },
+                            onComicClick = { comicId ->
+                                navController.navigate(ComicInfo(comicId))
+                            },
+                            characterId = comicsCollection.comicsCollectionId,
                         )
                     }
                     composable<Character> { backStackEntry ->
                         val character: Character = backStackEntry.toRoute()
                         CharacterDetailScreen(
-                            navHostController = navController,
+                            onBackClick = { navController.navigateUp() },
+                            onComicsCollectionClick = { collectionId ->
+                                navController.navigate(ComicsCollection(collectionId))
+                            },
                             sharedCharacterInfo = SharedCharacterInfo(
                                 characterId = character.characterId,
                                 imageUrl = character.imageUrl,
@@ -67,8 +81,8 @@ fun ComposeSampleApp(
                     composable<ComicInfo> { backStackEntry ->
                         val comicInfo: ComicInfo = backStackEntry.toRoute()
                         ComicDetailsScreen(
-                            navHostController = navController,
                             comicsId = comicInfo.comicInfoId,
+                            onBackClick = { navController.navigateUp() },
                         )
                     }
                 }

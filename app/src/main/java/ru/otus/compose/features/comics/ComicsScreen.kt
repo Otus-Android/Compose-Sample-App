@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import kotlinx.coroutines.launch
@@ -29,18 +28,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.foundation.lazy.items
-import ru.otus.compose.ComicInfo
 import ru.otus.compose.ui.common.CommonItemState
 
 @Composable
 fun ComicsScreen(
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
+    onComicClick: (String) -> Unit,
     characterId: String,
     viewModel: ComicsViewModel = hiltViewModel(),
 ) {
     ComicsListContent(
         characterId = characterId,
-        navHostController = navHostController,
+        onBackClick = onBackClick,
+        onComicClick = onComicClick,
         viewModel = viewModel,
     )
 }
@@ -48,7 +48,8 @@ fun ComicsScreen(
 @Composable
 private fun ComicsListContent(
     characterId: String,
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
+    onComicClick: (String) -> Unit,
     viewModel: ComicsViewModel,
     modifier: Modifier = Modifier,
 ) {
@@ -56,7 +57,7 @@ private fun ComicsListContent(
         modifier = modifier,
         topBar = {
             ComicsListTopBar(
-                navHostController = navHostController,
+                onBackClick = onBackClick,
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -64,7 +65,7 @@ private fun ComicsListContent(
     ) { innerPadding ->
         ComicsList(
             characterId = characterId,
-            navHostController = navHostController,
+            onComicClick = onComicClick,
             viewModel = viewModel,
             modifier = Modifier.padding(innerPadding),
         )
@@ -74,7 +75,7 @@ private fun ComicsListContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ComicsListTopBar(
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TopAppBar(
@@ -88,7 +89,7 @@ private fun ComicsListTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = { navHostController.navigateUp() }) {
+            IconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     tint = AppTheme.colors.iconColor,
@@ -102,7 +103,7 @@ private fun ComicsListTopBar(
 @Composable
 private fun ComicsList(
     characterId: String,
-    navHostController: NavHostController,
+    onComicClick: (String) -> Unit,
     viewModel: ComicsViewModel,
     modifier: Modifier = Modifier,
 ) {
@@ -130,7 +131,7 @@ private fun ComicsList(
 
             is ComicsState.Data -> Comics(
                 state = comicsState,
-                navHostController = navHostController
+                onComicClick = onComicClick,
             )
 
             is ComicsState.Error -> {
@@ -149,16 +150,16 @@ private fun ComicsList(
 }
 
 @Composable
-fun Comics(
+private fun Comics(
     state: ComicsState.Data,
-    navHostController: NavHostController,
+    onComicClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier = modifier) {
         items(state.comics) { comicState ->
             CommonItem(
-                navHostController = navHostController,
                 state = comicState.toCommonItemState(),
+                onClick = { onComicClick(comicState.id) },
             )
         }
     }
@@ -168,6 +169,5 @@ private fun ComicsState.Data.ComicState.toCommonItemState(): CommonItemState {
     return CommonItemState(
         title = title,
         imageUrl = imageUrl,
-        navigationDestination = ComicInfo(id)
     )
 }

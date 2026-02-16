@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 import ru.otus.compose.ui.theme.AppTheme
 import com.google.accompanist.glide.rememberGlidePainter
 import ru.otus.compose.R
@@ -26,13 +25,12 @@ import ru.otus.compose.R
 data class CommonItemState(
     val title: String,
     val imageUrl: String,
-    val navigationDestination: Any,
 )
 
 @Composable
 fun CommonItem(
     state: CommonItemState,
-    navHostController: NavHostController,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -40,9 +38,7 @@ fun CommonItem(
         modifier = modifier
             .background(color = AppTheme.colors.card)
             .padding(horizontal = 8.dp, vertical = 8.dp)
-            .clickable(onClick = {
-                navHostController.navigate(state.navigationDestination)
-            })
+            .clickable(onClick = onClick)
             .fillMaxWidth()
             .wrapContentHeight()
     ) {

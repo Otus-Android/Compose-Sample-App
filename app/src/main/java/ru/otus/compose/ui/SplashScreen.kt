@@ -8,22 +8,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
-import ru.otus.compose.Characters
 import ru.otus.compose.R
-import ru.otus.compose.Splash
 
 @Composable
 fun SplashScreen(
-    navHostController: NavHostController,
+    onNavigateToCharacters: () -> Unit,
 ) {
     SplashContent()
     LaunchedEffect(true) {
         delay(500)
-        navHostController.navigate(Characters) {
-            popUpTo(Splash) { inclusive = true }
-        }
+        onNavigateToCharacters()
     }
 }
 
@@ -38,4 +33,3 @@ fun SplashContent() {
         contentScale = ContentScale.Crop,
     )
 }
-

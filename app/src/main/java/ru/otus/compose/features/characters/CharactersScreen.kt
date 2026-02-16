@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -25,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -41,14 +41,14 @@ import ru.otus.compose.ui.theme.AppTheme
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun CharactersScreen(
-    navHostController: NavHostController,
+    onCharacterClick: (Any) -> Unit,
     onToggleTheme: OnThemeToggle,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope,
     charactersViewModel: CharactersViewModel = hiltViewModel(),
 ) {
     CharactersContent(
-        navHostController = navHostController,
+        onCharacterClick = onCharacterClick,
         charactersViewModel = charactersViewModel,
         onToggleTheme = onToggleTheme,
         modifier = Modifier.fillMaxSize(),
@@ -61,7 +61,7 @@ fun CharactersScreen(
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
 private fun CharactersContent(
-    navHostController: NavHostController,
+    onCharacterClick: (Any) -> Unit,
     charactersViewModel: CharactersViewModel,
     onToggleTheme: OnThemeToggle,
     sharedTransitionScope: SharedTransitionScope,
@@ -73,7 +73,7 @@ private fun CharactersContent(
         topBar = { CharactersTopBar(onToggleTheme = onToggleTheme) },
         content = { innerPadding ->
             CharacterList(
-                navHostController = navHostController,
+                onCharacterClick = onCharacterClick,
                 viewModel = charactersViewModel,
                 modifier = Modifier.padding(innerPadding),
                 sharedTransitionScope = sharedTransitionScope,
@@ -115,7 +115,7 @@ private fun CharactersTopBar(
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun CharacterList(
-    navHostController: NavHostController,
+    onCharacterClick: (Any) -> Unit,
     viewModel: CharactersViewModel,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope,
@@ -140,7 +140,7 @@ private fun CharacterList(
                 CharacterItem(
                     state = characterItem!!,
                     onClick = {
-                        navHostController.navigate(characterItem.navigationDestination)
+                        onCharacterClick(characterItem.navigationDestination)
                     },
                     sharedTransitionScope = sharedTransitionScope,
                     animatedContentScope = animatedContentScope,

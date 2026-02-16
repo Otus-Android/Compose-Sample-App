@@ -40,12 +40,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
 import com.google.accompanist.glide.rememberGlidePainter
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import kotlinx.coroutines.launch
-import ru.otus.compose.ComicsCollection
 import ru.otus.compose.R
 import ru.otus.compose.ui.common.ErrorItem
 import ru.otus.compose.ui.theme.AppTheme
@@ -61,7 +59,8 @@ data class SharedCharacterInfo(
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun CharacterDetailScreen(
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
+    onComicsCollectionClick: (String) -> Unit,
     sharedCharacterInfo: SharedCharacterInfo,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope,
@@ -70,14 +69,14 @@ fun CharacterDetailScreen(
     Scaffold(
         topBar = {
             CharacterDetailsTopBar(
-                navHostController = navHostController,
+                onBackClick = onBackClick,
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         content = { innerPadding ->
             CharacterDetailsContent(
                 sharedCharacterInfo = sharedCharacterInfo,
-                navHostController = navHostController,
+                onComicsCollectionClick = onComicsCollectionClick,
                 viewModel = viewModel,
                 modifier = Modifier.padding(innerPadding),
                 sharedTransitionScope = sharedTransitionScope,
@@ -90,7 +89,7 @@ fun CharacterDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CharacterDetailsTopBar(
-    navHostController: NavHostController,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     TopAppBar(
@@ -104,7 +103,7 @@ private fun CharacterDetailsTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = { navHostController.navigateUp() }) {
+            IconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.Filled.ArrowBack,
                     tint = AppTheme.colors.iconColor,
@@ -119,7 +118,7 @@ private fun CharacterDetailsTopBar(
 @Composable
 private fun CharacterDetailsContent(
     sharedCharacterInfo: SharedCharacterInfo,
-    navHostController: NavHostController,
+    onComicsCollectionClick: (String) -> Unit,
     viewModel: CharacterDetailsViewModel,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope,
@@ -145,7 +144,7 @@ private fun CharacterDetailsContent(
             is CharacterState.Data, is CharacterState.Loading -> CharacterContent(
                 state = characterState,
                 sharedCharacterInfo = sharedCharacterInfo,
-                navHostController = navHostController,
+                onComicsCollectionClick = onComicsCollectionClick,
                 sharedTransitionScope = sharedTransitionScope,
                 animatedContentScope = animatedContentScope,
             )
@@ -183,7 +182,7 @@ private fun getState(
 private fun CharacterContent(
     state: CharacterState,
     sharedCharacterInfo: SharedCharacterInfo,
-    navHostController: NavHostController,
+    onComicsCollectionClick: (String) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope,
     modifier: Modifier = Modifier,
@@ -201,13 +200,13 @@ private fun CharacterContent(
         )
         Spacer(modifier = Modifier.height(16.dp))
         CharacterDescription(state = state)
-        ComicsItem(navHostController, state)
+        ComicsItem(onComicsCollectionClick, state)
     }
 }
 
 @Composable
 private fun ComicsItem(
-    navHostController: NavHostController,
+    onComicsCollectionClick: (String) -> Unit,
     state: CharacterState
 ) {
     if (state is CharacterState.Data) {
@@ -215,9 +214,7 @@ private fun ComicsItem(
             modifier = Modifier
                 .padding(16.dp)
                 .clickable {
-                    navHostController.navigate(
-                        ComicsCollection(comicsCollectionId = state.comicCollectionId.orEmpty())
-                    )
+                    onComicsCollectionClick(state.comicCollectionId.orEmpty())
                 },
             verticalAlignment = Alignment.CenterVertically
         ) {
