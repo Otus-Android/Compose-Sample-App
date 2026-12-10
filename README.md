@@ -57,12 +57,12 @@ a "Try again" button.
 
 | Module | What's inside |
 |---|---|
-| `:app` | `App` (Hilt, Coil image loader), `MainActivity` (splash, edge-to-edge, theme), `ComposeSampleApp` (`NavDisplay`, wires the features together) |
+| `:app` | `App` (Hilt), `MainActivity` (splash, edge-to-edge, theme), `ComposeSampleApp` (`NavDisplay`, wires the features together) |
 | `:feature:characters` | Characters list (Paging) and character details |
 | `:feature:episodes` | Episodes of a character and episode details |
 | `:core:designsystem` | Theme, shared components (`LoadingView`, `ErrorView`, `NetworkImage`, ...), icons, `CircularReveal`, shared element helpers, preview annotations |
 | `:core:data` | Repositories (`CharactersRepository`, `EpisodesRepository`, `UserPreferencesRepository`) and the `PagingSource` |
-| `:core:network` | Retrofit API, DTOs and their mapping to the models, OkHttp/Coil setup |
+| `:core:network` | Retrofit API, DTOs and their mapping to the models, OkHttp setup |
 | `:core:model` | Plain Kotlin models: `Character`, `Episode` |
 | `:core:common` | Coroutine dispatchers for Hilt, `Result` + `asResult()` |
 | `:core:testing` | Fake repositories, test data, `MainDispatcherRule` |

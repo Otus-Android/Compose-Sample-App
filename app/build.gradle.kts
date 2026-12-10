@@ -46,8 +46,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.androidx.lifecycle.viewModelCompose)
 
-    implementation(libs.coil.compose)
-
     testImplementation(projects.core.testing)
 
     androidTestImplementation(libs.androidx.test.ext.junit)

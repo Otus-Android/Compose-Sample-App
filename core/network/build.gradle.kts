@@ -11,9 +11,7 @@ android {
 
 dependencies {
     api(projects.core.model)
-    api(libs.coil)
 
-    implementation(libs.coil.network.okhttp)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp.logging)
     implementation(libs.retrofit.core)
