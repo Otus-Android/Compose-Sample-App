@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_episodes_back">Back</string>
+    <string name="feature_episodes_title">Episodes</string>
+    <string name="feature_episodes_title_with_character">Episodes with %1$s</string>
+    <string name="feature_episodes_load_error">Couldn\'t load the episodes</string>
+    <string name="feature_episodes_empty">No episodes</string>
+    <string name="feature_episodes_select_episode">Select an episode to see who appears in it</string>
+
+    <string name="feature_episodes_detail_load_error">Couldn\'t load the episode</string>
+    <string name="feature_episodes_detail_air_date">Air date: %1$s</string>
+    <string name="feature_episodes_detail_characters">Characters (%1$d)</string>
+</resources>

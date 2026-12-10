@@ -1,92 +1,121 @@
 package ru.otus.compose
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import ru.otus.compose.features.comicdetails.ComicDetailsScreen
-import ru.otus.compose.features.comics.ComicsScreen
-import ru.otus.compose.features.characterdetails.CharacterDetailScreen
-import ru.otus.compose.features.characterdetails.SharedCharacterInfo
-import ru.otus.compose.features.characters.CharactersScreen
-import ru.otus.compose.ui.SplashScreen
-import ru.otus.compose.ui.theme.AppTheme
-import ru.otus.compose.ui.theme.ComposeSampleAppTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import ru.otus.compose.core.designsystem.animation.LocalSharedTransitionScope
+import ru.otus.compose.core.designsystem.reveal.CircularReveal
+import ru.otus.compose.core.designsystem.theme.ComposeSampleAppTheme
+import ru.otus.compose.feature.characters.navigation.CharacterDetailKey
+import ru.otus.compose.feature.characters.navigation.CharactersKey
+import ru.otus.compose.feature.characters.navigation.charactersEntries
+import ru.otus.compose.feature.episodes.navigation.EpisodeDetailKey
+import ru.otus.compose.feature.episodes.navigation.EpisodesKey
+import ru.otus.compose.feature.episodes.navigation.episodesEntries
 
-typealias OnThemeToggle = () -> Unit
-
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ComposeSampleApp(
-    onToggleTheme: () -> Unit,
     darkTheme: Boolean,
+    // No current-theme argument: NavDisplay keeps entry content until the back stack changes,
+    // so a lambda capturing the theme would go stale.
+    onToggleTheme: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ComposeSampleAppTheme(darkTheme = darkTheme) {
-        Surface(color = AppTheme.colors.background) {
-            SharedTransitionLayout {
-                val navController = rememberNavController()
-                NavHost(
-                    navController = navController,
-                    startDestination = Splash,
-                ) {
-                    composable<Splash> {
-                        SplashScreen(
-                            onNavigateToCharacters = {
-                                navController.navigate(Characters) {
-                                    popUpTo(Splash) { inclusive = true }
-                                }
-                            }
-                        )
-                    }
+    val backStack = rememberNavBackStack(CharactersKey)
 
-                    composable<Characters> {
-                        CharactersScreen(
-                            onCharacterClick = { destination ->
-                                navController.navigate(destination)
-                            },
-                            onToggleTheme = onToggleTheme,
-                            sharedTransitionScope = this@SharedTransitionLayout,
-                            animatedContentScope = this@composable,
-                        )
-                    }
-                    composable<ComicsCollection> { backStackEntry ->
-                        val comicsCollection: ComicsCollection = backStackEntry.toRoute()
-                        ComicsScreen(
-                            onBackClick = { navController.navigateUp() },
-                            onComicClick = { comicId ->
-                                navController.navigate(ComicInfo(comicId))
-                            },
-                            characterId = comicsCollection.comicsCollectionId,
-                        )
-                    }
-                    composable<Character> { backStackEntry ->
-                        val character: Character = backStackEntry.toRoute()
-                        CharacterDetailScreen(
-                            onBackClick = { navController.navigateUp() },
-                            onComicsCollectionClick = { collectionId ->
-                                navController.navigate(ComicsCollection(collectionId))
-                            },
-                            sharedCharacterInfo = SharedCharacterInfo(
-                                characterId = character.characterId,
-                                imageUrl = character.imageUrl,
-                            ),
-                            sharedTransitionScope = this@SharedTransitionLayout,
-                            animatedContentScope = this@composable,
-                        )
-                    }
-                    composable<ComicInfo> { backStackEntry ->
-                        val comicInfo: ComicInfo = backStackEntry.toRoute()
-                        ComicDetailsScreen(
-                            comicsId = comicInfo.comicInfoId,
-                            onBackClick = { navController.navigateUp() },
-                        )
-                    }
-                }
+    CircularReveal(
+        targetState = darkTheme,
+        modifier = modifier,
+        animationSpec = tween(durationMillis = 500),
+    ) { isDarkTheme ->
+        ComposeSampleAppTheme(darkTheme = isDarkTheme) {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                AppNavigation(
+                    backStack = backStack,
+                    onToggleTheme = onToggleTheme,
+                )
             }
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun AppNavigation(
+    backStack: NavBackStack<NavKey>,
+    onToggleTheme: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val onBack: () -> Unit = { backStack.removeLastOrNull() }
+
+    val topKey = backStack.lastOrNull()
+
+    SharedTransitionLayout(modifier = modifier) {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            NavDisplay(
+                backStack = backStack,
+                onBack = onBack,
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                sceneStrategies = listOf(
+                    rememberListDetailSceneStrategy(
+                        // Default pops until the layout changes, so in two-pane system Back closes the app.
+                        backNavigationBehavior = BackNavigationBehavior.PopLatest,
+                    ),
+                ),
+                sharedTransitionScope = this,
+                entryProvider = entryProvider {
+                    charactersEntries(
+                        selectedCharacterId = (topKey as? CharacterDetailKey)?.id,
+                        onCharacterClick = { id, imageUrl ->
+                            backStack.navigateToDetailFromList(CharacterDetailKey(id, imageUrl))
+                        },
+                        onEpisodesClick = { characterId -> backStack.navigateTo(EpisodesKey(characterId)) },
+                        onToggleTheme = onToggleTheme,
+                        onBackClick = onBack,
+                    )
+                    episodesEntries(
+                        selectedEpisodeId = (topKey as? EpisodeDetailKey)?.episodeId,
+                        onEpisodeClick = { episodeId ->
+                            backStack.navigateToDetailFromList(EpisodeDetailKey(episodeId))
+                        },
+                        onCharacterClick = { id, imageUrl -> backStack.navigateTo(CharacterDetailKey(id, imageUrl)) },
+                        onBackClick = onBack,
+                    )
+                },
+            )
+        }
+    }
+}
+
+// Keys must be unique on the back stack, so a key that is already there is moved to the top.
+private fun NavBackStack<NavKey>.navigateTo(key: NavKey) {
+    remove(key)
+    add(key)
+}
+
+// Replaces the trailing detail keys, otherwise in two-pane Back walks through every clicked item.
+private fun NavBackStack<NavKey>.navigateToDetailFromList(key: NavKey) {
+    while (lastOrNull()?.isDetail() == true) {
+        removeAt(lastIndex)
+    }
+    navigateTo(key)
+}
+
+private fun NavKey.isDetail(): Boolean = this is CharacterDetailKey || this is EpisodeDetailKey
